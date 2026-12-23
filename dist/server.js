@@ -15,15 +15,24 @@ console.log("PAYMENT CONFIG CHECK:", {
     serverUrl: Boolean(process.env.SERVER_URL?.trim()),
 });
 const app = express();
+const allowedOrigins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://doctor-apoinment-client1.vercel.app",
+];
 app.use((req, _res, next) => {
     console.log("INCOMING REQUEST:", req.method, req.originalUrl);
     next();
 });
 app.use(cors({
-    origin: [
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        }
+        else {
+            callback(new Error("Not allowed by CORS"));
+        }
+    },
     credentials: true,
 }));
 app.use(express.urlencoded({ extended: true }));
